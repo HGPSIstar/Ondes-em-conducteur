@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 — Réflexion et pénétration dans un conducteur ohmique</title>
+<style>
+:root{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#1c3042;background:#eef3f7;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}main{max-width:1390px;margin:auto;padding:22px}
+h1{font-size:clamp(23px,2.7vw,32px);margin:7px 0}h2{font-size:17px;margin:0 0 11px}
+.eyebrow{font-size:12px;letter-spacing:1.55px;color:#587084}.subtitle{font-size:14px;color:#506a80;margin:7px 0 23px;line-height:1.5}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:17px;align-items:start}.card{background:white;border:1px solid #dce5ec;border-radius:13px;padding:18px;box-shadow:0 3px 15px #1c364008}
+.controls{position:sticky;top:10px}.controls label{display:block;font-size:13px;font-weight:650;margin:15px 0 5px}
+.controls input[type=range]{width:100%;accent-color:#246fa6}.controls select{width:100%;padding:8px;font:inherit;border:1px solid #c8d6df;border-radius:7px;background:white}
+.value{overflow-wrap:anywhere;color:#1e669b;font-size:13px;margin:1px 0 5px;font-weight:700;display:block}.row{display:flex;gap:7px;flex-wrap:wrap}
+button{border:1px solid #bfccd8;border-radius:7px;background:white;padding:9px 11px;font:inherit;font-size:13px;color:#20394d;cursor:pointer}
+button:hover{background:#e8f4fa}button.primary,button.chosen{background:#286d9e;border-color:#286d9e;color:white}
+.workspace{display:grid;gap:16px;min-width:0}.legend{display:flex;flex-wrap:wrap;gap:10px 24px;margin:12px 0 4px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:8px}.swatch{display:inline-block;width:29px;height:0;border-top:3px solid var(--c)}.swatch.dash{border-top-style:dashed}
+.pill{padding:10px 13px;background:#edf4f9;border-left:3px solid #387caf;border-radius:6px;font-size:13px;line-height:1.55;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.stat{background:#f2f6f9;padding:12px;border-radius:7px;font-size:12px;color:#547089}.stat strong{display:block;font-size:17px;color:#253e54;margin-top:5px}
+svg{width:100%;height:auto;display:block}svg text{font-family:Georgia,'Times New Roman',serif;fill:#284155;font-size:16px}
+svg .small{font-size:13px;fill:#64798a}svg .axis{fill:none;stroke:#657f93;stroke-width:1.5}svg .grid{stroke:#e5ecf1;stroke-width:1}
+svg .boundary{stroke:#8699a9;stroke-dasharray:6 5;stroke-width:1.7}svg .curve{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.info{font-size:13px;color:#536d80;line-height:1.55}.foot{font-size:12px;color:#5e778a;margin-top:10px}
+#packetSettings[hidden]{display:none}button:disabled,input:disabled{opacity:.55;cursor:not-allowed}.preset-row button{flex:1 1 124px;text-align:center}.preset-row{margin-bottom:5px}svg .ruler{stroke:#8da0af;stroke-width:1.1;stroke-dasharray:3 5}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.controls{position:static}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
+</style><style>.course-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.course-nav a{display:inline-block;background:#fff;border:1px solid #b9cdd4;border-radius:8px;padding:10px 16px;color:#08798b;text-decoration:none;font:600 14px system-ui,sans-serif}.course-nav a:hover{background:#eaf5f5}</style></head>
+<body><main><nav class="course-nav"><a href="index.html">← Animations du cours</a><a href="https://hgpsistar.github.io/Animations/">← Tous les cours</a></nav>
+<div class="eyebrow">LYCEE HOCHE · PSI* · H. GEORGE · PROTOTYPE LOCAL</div>
+<h1>Animation 05 — Réflexion et pénétration dans un conducteur ohmique</h1>
+<p class="subtitle">Incidence normale depuis le vide · conducteur homogène semi-infini · réponse linéaire, conductivité réelle constante ; permittivité éventuellement dispersive</p>
+<div class="layout"><aside class="card controls">
+<h2>Signal incident</h2>
+<label for="mode">Type de signal</label><select id="mode"><option value="sine">Onde sinusoïdale</option><option value="packet">Paquet gaussien modulé</option></select>
+<label>Préréglages du matériau</label><div class="row preset-row">
+<button id="metal" class="chosen">Cuivre · 1 GHz</button>
+<button id="sea">Eau de mer · εᵣ = 80</button>
+<button id="seaDebye">Eau de mer · dispersif</button>
+<button id="free">Libre</button></div>
+<label for="f">Fréquence de la porteuse f</label><output class="value" id="vf"></output><input type="range" id="f" min="5" max="10.5" step="0.01" value="9">
+<label for="sigma">Conductivité γ</label><output class="value" id="vsigma"></output><input type="range" id="sigma" min="-3" max="8" step="0.001" value="7.76343">
+<label for="epsr">Permittivité relative εᵣ</label><output class="value" id="vepsr"></output><input type="range" id="epsr" min="1" max="100" step="1" value="1"><p class="foot" id="materialHint">Paramètres verrouillés dans les préréglages. Le mode « Libre » permet de les modifier.</p>
+<div id="packetSettings" hidden><label for="width">Largeur de l’enveloppe</label><output class="value" id="vwidth"></output><input type="range" id="width" min="0.7" max="20" step="0.1" value="1.3"><p class="foot">Largeur temporelle caractéristique en périodes de la porteuse.</p></div>
+<label for="speed">Vitesse de lecture</label><output class="value" id="vspeed"></output><input type="range" id="speed" min="0.2" max="3" step="0.1" value="1">
+<label for="time">Temps réduit ω₀t</label><output class="value" id="vtime"></output><input type="range" id="time" min="0" max="45" step="0.02" value="0">
+<div class="row" style="margin-top:15px"><button class="primary" id="play">▶ Lecture</button><button id="reset">↺ Recommencer</button></div>
+<label style="font-weight:500"><input type="checkbox" id="parts" checked> Afficher les champs incident et réfléchi</label>
+<div class="pill" id="regime"></div>
+</aside>
+<div class="workspace">
+<section class="card"><h2>Champs électriques dans le vide et le conducteur</h2>
+<svg viewBox="0 0 940 395" role="img" aria-label="Champs incident, réfléchi et champ transmis dans le conducteur">
+<defs><clipPath id="clipl"><rect x="67" y="56" width="365" height="264"/></clipPath><clipPath id="clipr"><rect x="432" y="56" width="445" height="264"/></clipPath></defs>
+<rect x="67" y="56" width="365" height="264" fill="#f1f7fb"/><rect x="432" y="56" width="445" height="264" fill="#f6f8fa"/>
+<path class="axis" d="M67 188H895"/><line class="boundary" x1="432" y1="56" x2="432" y2="320"/>
+<text x="235" y="35" text-anchor="middle">Vide</text><text x="653" y="35" text-anchor="middle">Conducteur ohmique</text>
+<text x="75" y="76">E(x,t) / E₀</text><text x="432" y="340" text-anchor="middle">0</text>
+<text x="69" y="342" class="small" id="leftExtent">−3,5 λ₀</text><text x="878" y="342" class="small" text-anchor="end">6 δ</text>
+<text x="236" y="367" text-anchor="middle" class="small">Echelle gauche : longueur d’onde dans le vide (λ₀)</text>
+<text x="657" y="389" text-anchor="middle" class="small">Echelle droite : profondeur de pénétration (δ)</text>
+<g clip-path="url(#clipl)"><path id="li" class="curve" stroke="#269b61" stroke-dasharray="8 5"/><path id="lr" class="curve" stroke="#d36a57" stroke-dasharray="8 5"/><path id="lt" class="curve" stroke="#286d9e"/></g>
+<g clip-path="url(#clipr)"><path id="tr" class="curve" stroke="#286d9e"/></g>
+</svg>
+<div class="legend"><span><i class="swatch" style="--c:#286d9e"></i>Champ total (des deux côtés)</span><span><i class="swatch dash" style="--c:#269b61"></i>Incidente</span><span><i class="swatch dash" style="--c:#d36a57"></i>Réfléchie</span></div>
+<p class="foot">Les deux régions sont représentées avec <b>des échelles horizontales différentes</b> pour rendre simultanément visibles les oscillations dans le vide et la pénétration très faible dans le métal. Le raccordement des champs est calculé physiquement en x = 0.</p>
+</section>
+<section class="card"><h2 id="balanceTitle">Réflexion et pénétration en puissance à l’interface</h2>
+<svg id="powerPlot" viewBox="0 0 940 350" role="img" aria-label="Coefficients de réflexion R et de pénétration T zéro en fonction de la pulsation de la porteuse">
+  <defs><clipPath id="powerClip"><rect x="80" y="35" width="700" height="240"/></clipPath></defs>
+  <path class="grid" d="M80 35H780 M80 95H780 M80 155H780 M80 215H780"/>
+  <path class="axis" d="M80 35V275H780"/>
+  <text x="19" y="41">100 %</text><text x="27" y="161">50 %</text><text x="37" y="281">0 %</text>
+  <text x="780" y="329" text-anchor="end">Pulsation ω₀ (rad·s⁻¹) — échelle logarithmique</text>
+  <g id="omegaTicks"/>
+  <g clip-path="url(#powerClip)">
+    <path id="powerR" class="curve" stroke="#b44e42"/>
+    <path id="powerT" class="curve" stroke="#167851" stroke-dasharray="8 5"/>
+    <line id="powerCursor" class="boundary" y1="35" y2="275"/>
+    <circle id="powerRpoint" r="6" fill="#b44e42" stroke="white" stroke-width="2"/>
+    <circle id="powerTpoint" r="6" fill="#167851" stroke="white" stroke-width="2"/>
+  </g>
+  <text id="powerRvalue" x="806" y="94" style="font-weight:bold;fill:#b44e42">R</text>
+  <text id="powerTvalue" x="806" y="182" style="font-weight:bold;fill:#167851">T₀</text>
+</svg>
+<div class="legend"><span><i class="swatch" style="--c:#b44e42"></i>Réflexion R</span><span><i class="swatch dash" style="--c:#167851"></i>Pénétration à l'interface T₀</span><span style="color:#506a80">Trait vertical : pulsation de la porteuse</span></div>
+<p class="info" id="plotDescription"></p>
+<div class="stats"><div class="stat">Profondeur de peau δ<strong id="delta">—</strong></div><div class="stat">Paramètre α = ω₀δ/c<strong id="alpha">—</strong></div><div class="stat">Longueur d’onde λ₀<strong id="lambda">—</strong></div><div class="stat">Rapport γ/(εω₀)<strong id="ratio">—</strong></div></div>
+<div class="pill" id="balanceNote"></div><p class="foot"><b>Bilan global :</b> pour ce conducteur semi-infini, toute l’énergie qui pénètre au-delà de x = 0 est finalement absorbée par effet Joule. A = T₀ et le flux sortant à l’infini est nul.</p>
+</section>
+<section class="card"><h2>Modèle et interprétation</h2><p class="info">Pour une onde monochromatique, on utilise l’indice complexe <b>n = √(εᵣ(ω) − iγ/(ε₀ω))</b> et les amplitudes <b>r = (1 − n)/(1 + n)</b>, <b>t = 2/(1 + n)</b>. Les coefficients de puissance à l’interface sont R = |r|² et T₀ = 4 Re(n)/|1+n|² ; on a R + T₀ = 1. La profondeur de peau affichée est δ = 1/|Im(k)| avec k = nω/c.</p>
+<p class="info">En mode « paquet », la réflexion et la transmission sont des <b>rapports d’énergie intégrés sur le spectre</b> du signal. Le calcul tient compte de la dispersion fréquentielle de l’indice complexe ; en mode « eau de mer dispersive », il intègre aussi la variation de εᵣ avec la fréquence.</p>
+<p class="foot">Limites : incidence normale, milieu homogène et non magnétique, sans face arrière. Dans les préréglages cuivre, eau de mer à εᵣ = 80 et Libre, εᵣ et γ sont supposés constants. Le mode « eau de mer dispersive » utilise à titre illustratif une relaxation de Debye à un seul temps caractéristique (εₛ = 80, ε∞ = 4,9, τ = 8,3 ps, γ = 4 S·m⁻¹, conditions proches de 25 °C) : il ne constitue PAS un modèle océanographique précis en fonction de la température et de la salinité.</p>
+</section>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const eps0=8.8541878128e-12,mu0=1.25663706212e-6,c=299792458,z0=Math.sqrt(mu0/eps0),TAU=2*Math.PI;
+const nice=(x,n=2)=>Number(x).toFixed(n).replace('.',',');
+function metric(x,unit){const a=Math.abs(x);if(a===0)return '0 '+unit;const arr=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];const [v,s]=arr.find(([v])=>a>=v*0.999)||arr.at(-1);return nice(x/v,v===1?3:2)+' '+s+unit;}
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],abs2=a=>a[0]*a[0]+a[1]*a[1],mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],div=(a,b)=>{let d=abs2(b);return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},csqrt=(a,b)=>{let rr=Math.hypot(a,b),u=Math.sqrt(Math.max(0,(rr+a)/2)),v=Math.sqrt(Math.max(0,(rr-a)/2));return [u,b<0?-v:v]};
+let spectral=[],reflEnergy=0,transEnergy=0,playing=false,previous=0,time=0,rafid=0,deltaCarrier=1,packetActive=false,leftSpan=3.5,materialMode='metal';
+function dielectricAtFrequency(omega,p){
+ // e^(i omega t); Debye ε = ε∞ + (εs-ε∞)/(1 + iωτ)
+ if(p.material!=='seaDebye') return [p.epsr,0];
+ const es=80,einf=4.9,tau=8.3e-12,q=omega*tau;
+ return [einf+(es-einf)/(1+q*q), -(es-einf)*q/(1+q*q)];
+}
+function fields(w0,f,sig,epsr,material=materialMode){
+ const omega=TAU*f*w0;
+ const eps=dielectricAtFrequency(omega,{epsr,material});
+ const n=csqrt(eps[0],eps[1]-sig/(eps0*omega));
+ const r=div([1-n[0],-n[1]],[1+n[0],n[1]]);
+ const t=div([2,0],[1+n[0],n[1]]);
+ const R=abs2(r),T=4*n[0]/abs2([1+n[0],n[1]]);
+ return {w0,n,r,t,R,T,kReal:omega/c*n[0],kDamp:omega/c*(-n[1]),eps};
+}
+function params(){return {f:10**(+$('f').value),sigma:10**(+$('sigma').value),epsr:+$('epsr').value,material:materialMode,packet:$('mode').value==='packet',width:+$('width').value};}
+
+// Graphique des coefficients en fonction de la pulsation de la porteuse, échelle logarithmique.
+// La largeur temporelle du paquet est spécifiée en périodes et tenue constante en traçant chaque point.
+const powerXfromF = f => 80 + 700 * (Math.log10(f)-5)/5.5;
+const powerYfromR = r => 275 - 240 * Math.max(0,Math.min(1,r));
+function powerPercent(x) {
+  const y=x*100;
+  if (y<.001 && y>0) return y.toExponential(2).replace('.',',')+' %';
+  if (y>99.99 && y<100) return nice(y,5)+' %';
+  return nice(y,Math.abs(y)<1?3:2)+' %';
+}
+function packetReflectionAtFrequency(f,p) {
+  const spread=1/(TAU*p.width),min=Math.max(.015,1-4.5*spread),max=1+4.5*spread;
+  const N=91,dw=(max-min)/N;
+  let ein=0,erefl=0;
+  for(let j=0;j<N;j++){
+    const w=min+(j+.5)*dw,weight=Math.exp(-.5*((w-1)/spread)**2);
+    const e=weight*weight*dw;
+    ein+=e; erefl+=e*fields(w,f,p.sigma,p.epsr,p.material).R;
+  }
+  return erefl/ein;
+}
+function plotPowerCoefficients(p) {
+  const samps=230, rpts=[], tpts=[];
+  for(let i=0;i<=samps;i++){
+    const f=10**(5+5.5*i/samps);
+    const R=Math.max(0,Math.min(1,p.packet?packetReflectionAtFrequency(f,p):fields(1,f,p.sigma,p.epsr,p.material).R));
+    const x=powerXfromF(f).toFixed(2);
+    rpts.push((i?'L':'M')+x+','+powerYfromR(R).toFixed(2));
+    tpts.push((i?'L':'M')+x+','+powerYfromR(1-R).toFixed(2));
+  }
+  $('powerR').setAttribute('d',rpts.join(' '));
+  $('powerT').setAttribute('d',tpts.join(' '));
+  const omega=TAU*p.f,x=powerXfromF(p.f),R=reflEnergy,T=transEnergy;
+  for(const id of ['powerCursor']){$(id).setAttribute('x1',x);$(id).setAttribute('x2',x);}
+  for(const [id,y] of [['powerRpoint',R],['powerTpoint',T]]){
+    $(id).setAttribute('cx',x);$(id).setAttribute('cy',powerYfromR(y));
+  }
+  $('powerRvalue').textContent='R = '+powerPercent(R);
+  $('powerTvalue').textContent='T₀ = '+powerPercent(T);
+  $('plotDescription').textContent=p.packet
+     ? 'Courbes des fractions d’énergie du paquet réfléchi et pénétrant dans le conducteur, pour chaque pulsation centrale (largeur en périodes fixée).'
+     : 'Courbes des coefficients en puissance à l’interface x = 0. T₀ représente la puissance entrant dans le conducteur, absorbée ensuite par effet Joule.';
+}
+function initPowerTicks(){
+ const g=$('omegaTicks'),ns='http://www.w3.org/2000/svg';
+ for(let k=6;k<=11;k++){
+   const f=10**k/TAU,x=powerXfromF(f);
+   if(x<85||x>776)continue;
+   const tick=document.createElementNS(ns,'line');
+   for(const [n,v] of [['x1',x],['x2',x],['y1',275],['y2',282],['stroke','#778d9e'],['stroke-width','1.2']])tick.setAttribute(n,v);
+   g.appendChild(tick);
+   const txt=document.createElementNS(ns,'text');txt.setAttribute('x',x);txt.setAttribute('y',301);txt.setAttribute('text-anchor','middle');txt.setAttribute('class','small');
+   const sup=document.createElementNS(ns,'tspan');sup.setAttribute('baseline-shift','super');sup.setAttribute('font-size','11');
+   txt.appendChild(document.createTextNode('10'));sup.textContent=String(k);txt.appendChild(sup);g.appendChild(txt);
+ }
+}
+
+function updatePhysics(){
+ const p=params(),omega=TAU*p.f,carrier=fields(1,p.f,p.sigma,p.epsr,p.material),delta=1/carrier.kDamp,alpha=omega*delta/c;deltaCarrier=delta;packetActive=p.packet;
+ $('vf').textContent=metric(p.f,'Hz');$('vsigma').textContent=metric(p.sigma,'S·m⁻¹');
+ $('vepsr').textContent=p.material==='seaDebye'
+     ? nice(carrier.eps[0],2)+' − i '+nice(Math.abs(carrier.eps[1]),2)+' (εᵣ complexe à f₀)'
+     : nice(p.epsr,0);
+ $('vwidth').textContent=nice(p.width,1)+' périodes';$('packetSettings').hidden=!p.packet;
+ $('delta').textContent=metric(delta,'m');$('alpha').textContent=alpha<0.001?alpha.toExponential(2).replace('.',','):nice(alpha,3);$('lambda').textContent=metric(c/p.f,'m');
+ const rcond=p.sigma/(eps0*Math.max(carrier.eps[0],1e-8)*omega);$('ratio').textContent=rcond>1000?rcond.toExponential(2).replace('.',','):nice(rcond,2);
+ const example=p.material==='seaDebye'?'Eau de mer : permittivité complexe dispersive (relaxation de Debye indicative)':rcond>20?'Bon conducteur (courant de conduction dominant)':'La contribution diélectrique n’est pas négligeable';
+ $('regime').textContent=example+'. L’épaisseur δ est déduite du nombre d’onde complexe, sans approximation de bon conducteur.';
+ // Gaussian-modulated cosine of rms temporal envelope width N periods; positive-frequency analytic spectrum.
+ spectral=[];let norm=0,ein=0,erefl=0,etrans=0;
+ leftSpan=p.packet?Math.max(3.5,3.8*p.width):3.5;
+ const timeMax=p.packet?Math.max(45,TAU*(4*p.width+5)):45;
+ $('time').max=timeMax;
+ if(time>timeMax){time=timeMax;$('time').value=time;} 
+ $('leftExtent').textContent='−'+nice(leftSpan,1)+' λ₀';
+ $('materialHint').textContent=p.material==='seaDebye'
+  ? 'Permittivité εᵣ complexe, calculée selon la fréquence ; γ et paramètres de Debye fixés. Pour agir sur εᵣ et γ, choisir Libre.'
+  : p.material==='free'?'Réglages libres : permittivité relative et conductivité modifiables.'
+  : 'Préréglage fixe : permittivité relative et conductivité verrouillées.';
+ if(!p.packet){spectral=[{w:1,amp:1,o:carrier}];reflEnergy=carrier.R;transEnergy=carrier.T;}
+ else {
+   const spread=1/(TAU*p.width),min=Math.max(0.015,1-4.5*spread),max=1+4.5*spread,N=119,dw=(max-min)/N;
+   for(let j=0;j<N;j++){
+     let w=min+(j+0.5)*dw,weight=Math.exp(-0.5*((w-1)/spread)**2)*dw,o=fields(w,p.f,p.sigma,p.epsr,p.material);
+     spectral.push({w,amp:weight,o});norm+=weight;let e=weight*weight/dw;ein+=e;erefl+=e*o.R;etrans+=e*o.T;
+   }
+   spectral.forEach(s=>s.amp/=norm);reflEnergy=erefl/ein;transEnergy=etrans/ein;
+ }
+ $('balanceTitle').textContent=p.packet?'Réflexion et pénétration en énergie du paquet':'Réflexion et pénétration en puissance à l’interface';
+ plotPowerCoefficients(p);
+ $('balanceNote').textContent=p.packet?'Bilan énergétique à l’interface : R + T₀ = 1. La fraction T₀ pénètre dans le conducteur puis est absorbée en profondeur par effet Joule (conducteur semi-infini).':'Bilan à x = 0 : R + T₀ = 1. T₀ représente la puissance qui franchit la surface, puis est dissipée en profondeur. Il n’existe pas de face arrière dans ce modèle.';
+ draw();
+}
+function complexRe(z,phase){return z[0]*Math.cos(phase)-z[1]*Math.sin(phase)}
+function sample(region,u,kind,tm){let sum=0;for(const {w,amp,o} of spectral){
+ // u left = x/lambda0 (negative); u right = x/delta_carrier (positive).
+ // Time offset centers the incoming packet at -2 lambda0 when t=0.
+ const offset=packetActive?TAU*2*(+$('width').value)*w:0;
+ if(region==='vac'){
+   let inc=w*(tm-TAU*u)-offset,ref=w*(tm+TAU*u)-offset;
+   if(kind==='incident')sum+=amp*Math.cos(inc);
+   else if(kind==='reflected')sum+=amp*complexRe(o.r,ref);
+   else sum+=amp*(Math.cos(inc)+complexRe(o.r,ref));
+ }else{
+   let ph=w*tm - o.kReal*deltaCarrier*u-offset, attenuation=Math.exp(-o.kDamp*deltaCarrier*u);
+   sum+=amp*attenuation*complexRe(o.t,ph);
+ }
+}return sum;}
+function path(fn,a,b,n){let s='';for(let i=0;i<=n;i++){let x=a+(b-a)*i/n,y=fn(x),px=x<0?432+365*x/leftSpan:432+445*x/6,py=188-101*y;s+=(i?'L':'M')+px.toFixed(2)+','+py.toFixed(2)+' ';}return s;}
+function draw(){$('vtime').textContent=nice(time,2);$('vspeed').textContent=nice(+$('speed').value,1)+' ×';
+ const left=kind=>path(x=>sample('vac',x,kind,time),-leftSpan,0,Math.max(290,Math.min(1700,Math.round(leftSpan*55)))),right=()=>path(x=>sample('med',x,'transmitted',time),0,6,320);
+ $('li').setAttribute('d',left('incident'));$('lr').setAttribute('d',left('reflected'));$('lt').setAttribute('d',left('total'));$('tr').setAttribute('d',right());
+ let show=$('parts').checked; $('li').style.display=show?'':'none';$('lr').style.display=show?'':'none';
+}
+function preset(which){
+ materialMode=which;
+ if(which==='metal'){$('f').value=9;$('sigma').value=Math.log10(5.8e7);$('epsr').value=1;}
+ else if(which==='sea'||which==='seaDebye'){$('f').value=7;$('sigma').value=Math.log10(4);$('epsr').value=80;}
+ else if(which==='free'){$('f').value=7;$('sigma').value=Math.log10(4);$('epsr').value=1;}
+ $('sigma').disabled=which!=='free';$('epsr').disabled=which!=='free';
+ for(const id of ['metal','sea','seaDebye','free'])$(id).classList.toggle('chosen',id===which);
+ time=0;$('time').value='0';updatePhysics();
+}
+function stop(){playing=false;cancelAnimationFrame(rafid);$('play').textContent='▶ Lecture';previous=0;}
+function frame(now){if(!playing)return;if(previous){let dt=Math.min(.07,(now-previous)/1000);time+=dt*TAU*(+$('speed').value)*.60;if(time>=+$('time').max){time=+$('time').max;stop();}}previous=now;$('time').value=time;draw();if(playing)rafid=requestAnimationFrame(frame)}
+$('play').onclick=()=>{playing=!playing;if(playing){$('play').textContent='⏸ Pause';previous=0;rafid=requestAnimationFrame(frame);}else stop();};
+$('reset').onclick=()=>{stop();time=0;$('time').value=0;draw()};
+for(const id of ['metal','sea','seaDebye','free'])$(id).onclick=()=>{stop();preset(id)};
+for(const id of ['mode','f','sigma','epsr','width'])$(id).addEventListener('input',()=>{stop();updatePhysics()});
+$('time').oninput=()=>{stop();time=+$('time').value;draw()};$('speed').oninput=draw;$('parts').onchange=draw;
+initPowerTicks();
+preset('metal');
+</script></main></body></html>
